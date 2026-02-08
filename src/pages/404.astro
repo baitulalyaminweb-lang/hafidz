@@ -1,0 +1,23 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+export const prerender = true;
+---
+
+<Layout title="404 - Halaman Tidak Ditemukan">
+    <div class="min-h-screen flex items-center justify-center bg-slate-50 px-6">
+        <div class="text-center max-w-lg">
+            <h1 class="text-9xl font-black text-emerald-100 leading-none mb-8">404</h1>
+            <h2 class="text-3xl font-bold text-primary mb-4">Halaman Tidak Ditemukan</h2>
+            <p class="text-slate-500 mb-10">
+                Maaf, halaman yang Anda cari tidak tersedia atau telah dipindahkan.
+            </p>
+            <a
+                href="/"
+                class="inline-block bg-primary text-white px-8 py-4 rounded-2xl font-bold shadow-xl shadow-primary/20 hover:bg-secondary transition-all"
+            >
+                Kembali ke Beranda
+            </a>
+        </div>
+    </div>
+</Layout>

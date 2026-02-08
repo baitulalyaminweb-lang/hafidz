@@ -1,0 +1,115 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="Login Admin - Hafidz Center">
+    <main class="min-h-screen bg-white flex items-center justify-center p-6">
+        <div class="w-full max-w-sm">
+            <div class="mb-12">
+                <h1 class="text-2xl font-black text-primary tracking-tighter">
+                    Baitul Qur'an Al-Yamin <span
+                        class="text-slate-300 font-medium">/ Admin</span
+                    >
+                </h1>
+            </div>
+
+            <form class="space-y-6" id="loginForm">
+                <div class="space-y-1">
+                    <label
+                        for="email"
+                        class="text-[10px] font-black uppercase text-slate-400 tracking-widest ml-1"
+                        >Email</label
+                    >
+                    <input
+                        type="email"
+                        name="email"
+                        id="email"
+                        required
+                        class="w-full bg-slate-50 border border-slate-200 px-5 py-3 rounded-xl text-primary outline-none focus:border-primary transition-all font-bold placeholder:text-slate-300"
+                        placeholder="admin@hafidz.com"
+                    />
+                </div>
+
+                <div class="space-y-1">
+                    <label
+                        for="password"
+                        class="text-[10px] font-black uppercase text-slate-400 tracking-widest ml-1"
+                        >Password</label
+                    >
+                    <input
+                        type="password"
+                        name="password"
+                        id="password"
+                        required
+                        class="w-full bg-slate-50 border border-slate-200 px-5 py-3 rounded-xl text-primary outline-none focus:border-primary transition-all font-bold placeholder:text-slate-300"
+                        placeholder="••••••••"
+                    />
+                </div>
+
+                <div
+                    id="errorMessage"
+                    class="hidden p-4 rounded-xl bg-red-50 text-red-600 text-sm font-bold text-center"
+                >
+                </div>
+
+                <button
+                    type="submit"
+                    class="w-full bg-primary text-white py-4 rounded-xl font-bold hover:opacity-90 transition-all flex items-center justify-center gap-2"
+                >
+                    Sign In
+                </button>
+            </form>
+
+            <script>
+                const form = document.getElementById(
+                    "loginForm",
+                ) as HTMLFormElement;
+                const errorMsg = document.getElementById("errorMessage");
+
+                form?.addEventListener("submit", async (e) => {
+                    e.preventDefault();
+                    if (errorMsg) errorMsg.classList.add("hidden");
+
+                    const formData = new FormData(form);
+
+                    try {
+                        const response = await fetch("/api/auth/signin", {
+                            method: "POST",
+                            body: formData,
+                        });
+
+                        if (response.redirected) {
+                            window.location.href = response.url;
+                            return;
+                        }
+
+                        if (!response.ok) {
+                            const text = await response.text();
+                            if (errorMsg) {
+                                errorMsg.textContent = text || "Login failed";
+                                errorMsg.classList.remove("hidden");
+                            }
+                        } else {
+                            // If response is ok but not redirected (shouldn't happen with 302 but just in case)
+                            window.location.href = "/admin/dashboard";
+                        }
+                    } catch (err) {
+                        if (errorMsg) {
+                            errorMsg.textContent =
+                                "An error occurred. Please try again.";
+                            errorMsg.classList.remove("hidden");
+                        }
+                    }
+                });
+            </script>
+
+            <div class="mt-8 text-center">
+                <a
+                    href="/"
+                    class="text-slate-400 text-[10px] uppercase font-bold tracking-widest hover:text-primary transition-colors"
+                    >Back to home</a
+                >
+            </div>
+        </div>
+    </main>
+</Layout>

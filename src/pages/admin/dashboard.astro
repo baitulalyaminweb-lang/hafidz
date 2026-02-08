@@ -1,0 +1,465 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import {
+    MessageSquare,
+    CheckCircle,
+    Trash2,
+    X,
+    AlertTriangle,
+    PartyPopper,
+} from "lucide-astro";
+
+export const prerender = false;
+
+const { supabase } = Astro.locals;
+
+const { data: rawData, error } = await supabase
+    .from("registrations")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+if (error) console.error("Supabase Error:", error);
+
+const registrations = rawData || [];
+
+const total = registrations.length;
+const pending = registrations.filter((r: any) => r.status === "Pending").length;
+const pendingRegistrations = registrations.filter(
+    (r: any) => r.status === "Pending",
+);
+
+const today = new Date().toISOString().split("T")[0];
+const newToday = registrations.filter((r: any) =>
+    r.created_at.startsWith(today),
+).length;
+
+const getWALink = (phone: string, name: string) => {
+    const msg = encodeURIComponent(
+        `Assalamu'alaikum Warahmatullahi Wabarakatuh.\n\nHalo Orang Tua/Wali dari *${name}*,\n\nKami dari Panitia PPDB *Baitul Qur’an Al-Yamin* ingin mengonfirmasi pendaftaran ananda. Mohon kesediaannya untuk melengkapi berkas administrasi.`,
+    );
+    return `https://wa.me/${phone?.replace(/[^0-9]/g, "")}?text=${msg}`;
+};
+---
+
+<AdminLayout title="Dashboard Analisa">
+    <header class="mb-10">
+        <h2
+            class="text-3xl lg:text-4xl font-black text-gray-900 tracking-tight"
+        >
+            Dashboard <span class="text-primary">Analisa</span>
+        </h2>
+        <p class="text-slate-500 mt-2 font-medium">
+            Overview statistik pendaftaran dan performa PPDB Real-time.
+        </p>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+        <div
+            class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 relative overflow-hidden group"
+        >
+            <div
+                class="absolute right-0 top-0 w-32 h-32 bg-primary/5 rounded-full -mr-16 -mt-16 transition-transform group-hover:scale-110"
+            >
+            </div>
+            <p
+                class="text-xs font-black uppercase text-slate-400 tracking-widest mb-2 relative z-10"
+            >
+                Total Pendaftar
+            </p>
+            <p class="text-4xl font-black text-gray-900 relative z-10">
+                {total}
+            </p>
+            <p
+                class="text-xs font-bold text-emerald-500 mt-2 flex items-center gap-1 relative z-10"
+            >
+                <span class="bg-emerald-100 px-2 py-0.5 rounded text-[10px]"
+                    >+ {newToday} Hari Ini</span
+                >
+            </p>
+        </div>
+
+        <div
+            class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 relative overflow-hidden"
+        >
+            <div
+                class="absolute right-0 top-0 w-32 h-32 bg-orange-500/5 rounded-full -mr-16 -mt-16"
+            >
+            </div>
+            <p
+                class="text-xs font-black uppercase text-slate-400 tracking-widest mb-2 relative z-10"
+            >
+                Perlu Verifikasi
+            </p>
+            <p class="text-4xl font-black text-orange-500 relative z-10">
+                {pending}
+            </p>
+            <p class="text-xs font-bold text-slate-400 mt-2 relative z-10">
+                Menunggu Review Admin
+            </p>
+        </div>
+
+        <div
+            class="bg-gradient-to-br from-primary to-secondary p-6 rounded-3xl shadow-lg text-white flex flex-col justify-between"
+        >
+            <div>
+                <p
+                    class="text-xs font-black uppercase text-white/60 tracking-widest mb-1"
+                >
+                    Aksi Cepat
+                </p>
+                <h3 class="font-bold text-lg mb-4">Kelola Pengajar</h3>
+            </div>
+            <a
+                href="/admin/teachers"
+                class="bg-white/20 backdrop-blur-md px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-white hover:text-primary transition-all text-center"
+            >
+                Lihat Pengajar →
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-8 mb-10">
+        <div
+            class="bg-white rounded-[2.5rem] shadow-sm border border-slate-100 overflow-hidden"
+        >
+            <div
+                class="p-8 border-b border-slate-50 flex justify-between items-center"
+            >
+                <div>
+                    <h3 class="font-bold text-gray-900 text-xl">
+                        Pendaftar Masuk (Pending)
+                    </h3>
+                    <p class="text-xs text-slate-400 mt-1">
+                        Konfirmasi dan verifikasi pendaftaran baru.
+                    </p>
+                </div>
+                <span
+                    class="bg-orange-100 text-orange-600 text-xs font-black px-4 py-1.5 rounded-full uppercase tracking-widest"
+                    >{pendingRegistrations.length} Pending</span
+                >
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="bg-slate-50/50">
+                            <th
+                                class="px-8 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400"
+                                >Nama Santri</th
+                            >
+                            <th
+                                class="px-8 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400"
+                                >Program</th
+                            >
+                            <th
+                                class="px-8 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400"
+                                >Status</th
+                            >
+                            <th
+                                class="px-8 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400 text-right"
+                                >Aksi</th
+                            >
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-50">
+                        {
+                            pendingRegistrations.map((reg: any) => (
+                                <tr class="group hover:bg-slate-50/50 transition-colors">
+                                    <td class="px-8 py-5">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold bg-orange-100 text-orange-600">
+                                                {reg.full_name.charAt(0)}
+                                            </div>
+                                            <div>
+                                                <p class="font-bold text-gray-900 group-hover:text-primary transition-colors">
+                                                    {reg.full_name}
+                                                </p>
+                                                <p class="text-[10px] text-slate-400 font-medium">
+                                                    {new Date(
+                                                        reg.created_at,
+                                                    ).toLocaleDateString(
+                                                        "id-ID",
+                                                        {
+                                                            day: "2-digit",
+                                                            month: "2-digit",
+                                                            year: "numeric",
+                                                        },
+                                                    )}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-8 py-5">
+                                        <span class="text-xs font-bold text-slate-500">
+                                            {reg.program_choice}
+                                        </span>
+                                    </td>
+                                    <td class="px-8 py-5">
+                                        <span class="bg-orange-50 text-orange-600 border border-orange-100 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest">
+                                            Pending
+                                        </span>
+                                    </td>
+                                    <td class="px-8 py-5 text-right">
+                                        <div class="flex justify-end gap-2">
+                                            <a
+                                                href={getWALink(
+                                                    reg.whatsapp_number,
+                                                    reg.full_name,
+                                                )}
+                                                target="_blank"
+                                                class="w-10 h-10 flex items-center justify-center bg-slate-50 text-slate-400 rounded-xl hover:bg-emerald-500 hover:text-white transition-all shadow-sm border border-slate-100 group/wa"
+                                                title="Hubungi WA"
+                                            >
+                                                <MessageSquare class="w-4 h-4 group-hover/wa:scale-110 transition-transform" />
+                                            </a>
+                                            <button
+                                                onclick={`showVerifyModal(${reg.id}, '${reg.full_name}')`}
+                                                class="w-10 h-10 flex items-center justify-center bg-slate-50 text-slate-400 rounded-xl hover:bg-emerald-500 hover:text-white transition-all shadow-sm border border-slate-100 group/verify"
+                                                title="Verifikasi"
+                                            >
+                                                <CheckCircle class="w-4 h-4 group-hover/verify:scale-110 transition-transform" />
+                                            </button>
+                                            <button
+                                                onclick={`showDeleteModal(${reg.id}, '${reg.full_name}')`}
+                                                class="w-10 h-10 flex items-center justify-center bg-slate-50 text-slate-400 rounded-xl hover:bg-red-500 hover:text-white transition-all shadow-sm border border-slate-100 group/trash"
+                                                title="Hapus"
+                                            >
+                                                <Trash2 class="w-4 h-4 group-hover/trash:scale-110 transition-transform" />
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))
+                        }
+                        {
+                            pendingRegistrations.length === 0 && (
+                                <tr>
+                                    <td
+                                        colspan="4"
+                                        class="px-8 py-12 text-center text-slate-400"
+                                    >
+                                        <div class="flex flex-col items-center gap-2">
+                                            <div class="w-12 h-12 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mb-2">
+                                                <PartyPopper class="w-6 h-6" />
+                                            </div>
+                                            <p class="text-sm font-bold">
+                                                Semua santri telah diverifikasi!
+                                            </p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            )
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</AdminLayout>
+
+<div
+    id="verifyModal"
+    class="fixed inset-0 z-[100] hidden items-center justify-center p-4"
+>
+    <div
+        class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
+        onclick="hideVerifyModal()"
+    >
+    </div>
+    <div
+        class="bg-white rounded-[2.5rem] w-full max-w-md relative z-10 shadow-2xl overflow-hidden transform transition-all scale-95 opacity-0 duration-300"
+        id="modalContainer"
+    >
+        <div class="p-8 text-center" id="verifyInitial">
+            <div
+                class="w-20 h-20 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-6"
+            >
+                <CheckCircle class="w-10 h-10" />
+            </div>
+            <h3 class="text-2xl font-black text-slate-900 mb-2">
+                Verifikasi Santri?
+            </h3>
+            <p class="text-slate-500 font-medium mb-8">
+                Konfirmasi pendaftaran untuk <span
+                    class="text-primary font-bold"
+                    id="verifyName"></span>. Data akan dipindahkan ke daftar
+                santri terverifikasi.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button
+                    onclick="hideVerifyModal()"
+                    class="flex-1 px-8 py-4 rounded-2xl font-black text-slate-400 hover:bg-slate-50 transition-all uppercase tracking-widest text-xs"
+                >
+                    Batal
+                </button>
+                <button
+                    id="confirmButton"
+                    class="flex-1 px-8 py-4 bg-emerald-500 text-white rounded-2xl font-black shadow-lg shadow-emerald-200 hover:bg-emerald-600 transition-all uppercase tracking-widest text-xs"
+                >
+                    Ya, Verifikasi
+                </button>
+            </div>
+        </div>
+
+        <!-- Success State -->
+        <div class="p-8 text-center hidden" id="verifySuccess">
+            <div
+                class="w-20 h-20 bg-emerald-500 text-white rounded-full flex items-center justify-center mx-auto mb-6 animate-bounce"
+            >
+                <CheckCircle class="w-10 h-10" />
+            </div>
+            <h3 class="text-2xl font-black text-slate-900 mb-2">Berhasil!</h3>
+            <p class="text-slate-500 font-medium mb-4">
+                Data santri telah berhasil diverifikasi.
+            </p>
+        </div>
+    </div>
+</div>
+
+<div
+    id="deleteModal"
+    class="fixed inset-0 z-[100] hidden items-center justify-center p-4"
+>
+    <div
+        class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
+        onclick="hideDeleteModal()"
+    >
+    </div>
+    <div
+        class="bg-white rounded-[2.5rem] w-full max-w-md relative z-10 shadow-2xl overflow-hidden transform transition-all scale-95 opacity-0 duration-300"
+        id="deleteContainer"
+    >
+        <div class="p-8 text-center">
+            <div
+                class="w-20 h-20 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-6"
+            >
+                <Trash2 class="w-10 h-10" />
+            </div>
+            <h3 class="text-2xl font-black text-slate-900 mb-2">
+                Hapus Pendaftar?
+            </h3>
+            <p class="text-slate-500 font-medium mb-8">
+                Anda yakin ingin menghapus pendaftaran <span
+                    class="text-red-500 font-bold"
+                    id="deleteName"></span>? Tindakan ini tidak dapat
+                dibatalkan.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button
+                    onclick="hideDeleteModal()"
+                    class="flex-1 px-8 py-4 rounded-2xl font-black text-slate-400 hover:bg-slate-50 transition-all uppercase tracking-widest text-xs"
+                >
+                    Batal
+                </button>
+                <button
+                    id="confirmDeleteButton"
+                    class="flex-1 px-8 py-4 bg-red-500 text-white rounded-2xl font-black shadow-lg shadow-red-200 hover:bg-red-600 transition-all uppercase tracking-widest text-xs"
+                >
+                    Ya, Hapus
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script is:inline>
+    let currentId = null;
+    const modal = document.getElementById("verifyModal");
+    const container = document.getElementById("modalContainer");
+    const nameSpan = document.getElementById("verifyName");
+    const confirmBtn = document.getElementById("confirmButton");
+
+    const verifyInitial = document.getElementById("verifyInitial");
+    const verifySuccess = document.getElementById("verifySuccess");
+
+    function showVerifyModal(id, name) {
+        currentId = id;
+        nameSpan.innerText = name;
+        verifyInitial.classList.remove("hidden");
+        verifySuccess.classList.add("hidden");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        setTimeout(() => {
+            container.classList.remove("scale-95", "opacity-0");
+            container.classList.add("scale-100", "opacity-100");
+        }, 10);
+    }
+
+    function hideVerifyModal() {
+        container.classList.remove("scale-100", "opacity-100");
+        container.classList.add("scale-95", "opacity-0");
+        setTimeout(() => {
+            modal.classList.remove("flex");
+            modal.classList.add("hidden");
+        }, 300);
+    }
+
+    confirmBtn.onclick = async () => {
+        if (!currentId) return;
+        confirmBtn.disabled = true;
+        confirmBtn.innerText = "MEMPROSES...";
+
+        try {
+            const res = await fetch("/api/admin/verify-registration", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id: currentId }),
+            });
+            if (res.ok) {
+                verifyInitial.classList.add("hidden");
+                verifySuccess.classList.remove("hidden");
+                setTimeout(() => window.location.reload(), 1500);
+            } else alert("Gagal verifikasi.");
+        } catch (e) {
+            alert("Error: " + e.message);
+        } finally {
+            confirmBtn.disabled = false;
+            confirmBtn.innerText = "YA, VERIFIKASI";
+        }
+    };
+    const deleteModal = document.getElementById("deleteModal");
+    const deleteContainer = document.getElementById("deleteContainer");
+    const deleteNameSpan = document.getElementById("deleteName");
+    const confirmDeleteBtn = document.getElementById("confirmDeleteButton");
+    let deleteId = null;
+
+    function showDeleteModal(id, name) {
+        deleteId = id;
+        deleteNameSpan.innerText = name;
+        deleteModal.classList.remove("hidden");
+        deleteModal.classList.add("flex");
+        setTimeout(() => {
+            deleteContainer.classList.remove("scale-95", "opacity-0");
+            deleteContainer.classList.add("scale-100", "opacity-100");
+        }, 10);
+    }
+
+    function hideDeleteModal() {
+        deleteContainer.classList.remove("scale-100", "opacity-100");
+        deleteContainer.classList.add("scale-95", "opacity-0");
+        setTimeout(() => {
+            deleteModal.classList.remove("flex");
+            deleteModal.classList.add("hidden");
+        }, 300);
+    }
+
+    confirmDeleteBtn.onclick = async () => {
+        if (!deleteId) return;
+        confirmDeleteBtn.disabled = true;
+        confirmDeleteBtn.innerText = "MENGHAPUS...";
+
+        try {
+            const res = await fetch("/api/admin/students", {
+                method: "DELETE",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id: deleteId }),
+            });
+            if (res.ok) window.location.reload();
+            else alert("Gagal menghapus.");
+        } catch (e) {
+            alert("Error: " + e.message);
+        } finally {
+            confirmDeleteBtn.disabled = false;
+            confirmDeleteBtn.innerText = "YA, HAPUS";
+        }
+    };
+</script>

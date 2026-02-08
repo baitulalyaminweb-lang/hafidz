@@ -1,0 +1,338 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import { MessageSquare, Edit, Trash2, AlertTriangle, X } from "lucide-astro";
+
+export const prerender = false;
+
+const { supabase } = Astro.locals;
+
+const { data: studentsData, error } = await supabase
+    .from("registrations")
+    .select("*")
+    .eq("status", "Verified")
+    .order("created_at", { ascending: false });
+
+const students = studentsData || [];
+
+const getWALink = (phone: string, name: string) => {
+    const msg = encodeURIComponent(
+        `Assalamu'alaikum Warahmatullahi Wabarakatuh.\n\nHalo Orang Tua/Wali dari *${name}*,\n\nKami dari Panitia PPDB *Baitul Qur’an Al-Yamin* ingin menginfokan...`,
+    );
+    return `https://wa.me/${phone?.replace(/[^0-9]/g, "")}?text=${msg}`;
+};
+---
+
+<AdminLayout title="Data Verifikasi">
+    <header class="mb-10">
+        <h2 class="text-3xl font-black text-primary tracking-tight mb-2">
+            Data Verifikasi
+        </h2>
+        <p class="text-slate-500">Daftar santri yang sudah resmi terdaftar.</p>
+    </header>
+
+    <div
+        class="bg-white rounded-[2.5rem] shadow-sm border border-slate-100 overflow-hidden"
+    >
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead>
+                    <tr class="bg-slate-50/50">
+                        <th
+                            class="px-8 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400"
+                            >Nama Santri</th
+                        >
+                        <th
+                            class="px-8 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400"
+                            >Program</th
+                        >
+                        <th
+                            class="px-8 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400"
+                            >Wali</th
+                        >
+                        <th
+                            class="px-8 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400"
+                            >Kontak</th
+                        >
+                        <th
+                            class="px-8 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400 text-right"
+                            >Aksi</th
+                        >
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-50">
+                    {
+                        students.map((student) => (
+                            <tr class="group hover:bg-slate-50/50 transition-colors">
+                                <td class="px-8 py-5">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-sm font-bold">
+                                            {student.full_name.charAt(0)}
+                                        </div>
+                                        <div>
+                                            <p class="font-bold text-gray-900">
+                                                {student.full_name}
+                                            </p>
+                                            <p class="text-[10px] text-slate-400 font-medium">
+                                                {student.birth_info}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-8 py-5">
+                                    <span class="text-xs font-bold text-slate-500">
+                                        {student.program_choice}
+                                    </span>
+                                </td>
+                                <td class="px-8 py-5">
+                                    <span class="text-xs font-bold text-slate-500">
+                                        {student.parent_name}
+                                    </span>
+                                </td>
+                                <td class="px-8 py-5">
+                                    <span class="text-xs font-bold text-slate-500">
+                                        {student.whatsapp_number}
+                                    </span>
+                                </td>
+                                <td class="px-8 py-5 text-right">
+                                    <div class="flex justify-end gap-2">
+                                        <a
+                                            href={getWALink(
+                                                student.whatsapp_number,
+                                                student.full_name,
+                                            )}
+                                            target="_blank"
+                                            class="w-10 h-10 flex items-center justify-center bg-slate-50 text-slate-400 rounded-xl hover:bg-emerald-500 hover:text-white transition-all shadow-sm border border-slate-100 group/wa"
+                                            title="Hubungi WA"
+                                        >
+                                            <MessageSquare class="w-4 h-4 group-hover/wa:scale-110 transition-transform" />
+                                        </a>
+                                        <button
+                                            onclick={`openEditModal(${JSON.stringify(student)})`}
+                                            class="w-10 h-10 flex items-center justify-center bg-slate-50 text-slate-400 rounded-xl hover:bg-blue-500 hover:text-white transition-all shadow-sm border border-slate-100 group/edit"
+                                            title="Edit Data"
+                                        >
+                                            <Edit class="w-4 h-4 group-hover/edit:scale-110 transition-transform" />
+                                        </button>
+                                        <button
+                                            onclick={`showDeleteModal(${student.id}, '${student.full_name}')`}
+                                            class="w-10 h-10 flex items-center justify-center bg-slate-50 text-slate-400 rounded-xl hover:bg-red-500 hover:text-white transition-all shadow-sm border border-slate-100 group/trash"
+                                            title="Hapus Data"
+                                        >
+                                            <Trash2 class="w-4 h-4 group-hover/trash:scale-110 transition-transform" />
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        ))
+                    }
+                    {
+                        students.length === 0 && (
+                            <tr>
+                                <td
+                                    colspan="5"
+                                    class="px-8 py-12 text-center text-slate-400"
+                                >
+                                    Belum ada data santri terverifikasi.
+                                </td>
+                            </tr>
+                        )
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <dialog id="editModal" class="bg-transparent relative z-50">
+        <div
+            class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+            <div
+                class="bg-white w-full max-w-lg rounded-[2.5rem] p-8 shadow-2xl"
+            >
+                <h3 class="text-2xl font-black text-primary mb-6">
+                    Edit Data Santri
+                </h3>
+                <form id="editForm" class="space-y-4">
+                    <input type="hidden" name="id" id="editId" />
+                    <div>
+                        <label
+                            class="block text-xs font-black uppercase text-slate-400 tracking-widest mb-2"
+                            >Nama Lengkap</label
+                        >
+                        <input
+                            type="text"
+                            name="full_name"
+                            id="editName"
+                            class="w-full bg-slate-50 border border-slate-200 px-5 py-3 rounded-xl font-bold text-primary outline-none focus:border-primary"
+                        />
+                    </div>
+                    <div>
+                        <label
+                            class="block text-xs font-black uppercase text-slate-400 tracking-widest mb-2"
+                            >Program</label
+                        >
+                        <select
+                            name="program_choice"
+                            id="editProgram"
+                            class="w-full bg-slate-50 border border-slate-200 px-5 py-3 rounded-xl font-bold text-primary outline-none focus:border-primary"
+                        >
+                            <option>Tahfizh 30 Juz Bersanad (Mukim)</option>
+                            <option>Tahfizh 30 Juz Bersanad (Non-Mukim)</option>
+                            <option>Kajian Kitab Turats & Adab</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label
+                            class="block text-xs font-black uppercase text-slate-400 tracking-widest mb-2"
+                            >Nama Wali</label
+                        >
+                        <input
+                            type="text"
+                            name="parent_name"
+                            id="editParent"
+                            class="w-full bg-slate-50 border border-slate-200 px-5 py-3 rounded-xl font-bold text-primary outline-none focus:border-primary"
+                        />
+                    </div>
+                    <div class="flex gap-4 pt-4">
+                        <button
+                            type="button"
+                            onclick="closeEditModal()"
+                            class="flex-1 py-4 rounded-xl font-bold text-slate-400 hover:bg-slate-50"
+                            >Batal</button
+                        >
+                        <button
+                            type="submit"
+                            class="flex-1 bg-primary text-white py-4 rounded-xl font-bold shadow-lg shadow-primary/20 hover:opacity-90"
+                            >Simpan Perubahan</button
+                        >
+                    </div>
+                </form>
+            </div>
+        </div>
+    </dialog>
+</AdminLayout>
+
+<div
+    id="deleteModal"
+    class="fixed inset-0 z-[100] hidden items-center justify-center p-4"
+>
+    <div
+        class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
+        onclick="hideDeleteModal()"
+    >
+    </div>
+    <div
+        class="bg-white rounded-[2.5rem] w-full max-w-md relative z-10 shadow-2xl overflow-hidden transform transition-all scale-95 opacity-0 duration-300"
+        id="deleteContainer"
+    >
+        <div class="p-8 text-center">
+            <div
+                class="w-20 h-20 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-6"
+            >
+                <Trash2 class="w-10 h-10" />
+            </div>
+            <h3 class="text-2xl font-black text-slate-900 mb-2">Hapus Data?</h3>
+            <p class="text-slate-500 font-medium mb-8">
+                Anda yakin ingin menghapus data <span
+                    class="text-red-500 font-bold"
+                    id="deleteName"></span>? Tindakan ini tidak dapat
+                dibatalkan.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button
+                    onclick="hideDeleteModal()"
+                    class="flex-1 px-8 py-4 rounded-2xl font-black text-slate-400 hover:bg-slate-50 transition-all uppercase tracking-widest text-xs"
+                >
+                    Batal
+                </button>
+                <button
+                    id="confirmDeleteBtn"
+                    class="flex-1 px-8 py-4 bg-red-500 text-white rounded-2xl font-black shadow-lg shadow-red-200 hover:bg-red-600 transition-all uppercase tracking-widest text-xs"
+                >
+                    Ya, Hapus
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script is:inline>
+    function openEditModal(student) {
+        document.getElementById("editId").value = student.id;
+        document.getElementById("editName").value = student.full_name;
+        document.getElementById("editProgram").value = student.program_choice;
+        document.getElementById("editParent").value = student.parent_name;
+        document.getElementById("editModal").showModal();
+    }
+
+    function closeEditModal() {
+        document.getElementById("editModal").close();
+    }
+
+    document
+        .getElementById("editForm")
+        .addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+
+            try {
+                const res = await fetch("/api/admin/students", {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(data),
+                });
+                if (res.ok) window.location.reload();
+                else alert("Gagal update data");
+            } catch (err) {
+                alert("Error: " + err.message);
+            }
+        });
+
+    const deleteModal = document.getElementById("deleteModal");
+    const deleteContainer = document.getElementById("deleteContainer");
+    const deleteNameSpan = document.getElementById("deleteName");
+    const confirmDeleteBtn = document.getElementById("confirmDeleteBtn");
+    let deleteId = null;
+
+    function showDeleteModal(id, name) {
+        deleteId = id;
+        deleteNameSpan.innerText = name;
+        deleteModal.classList.remove("hidden");
+        deleteModal.classList.add("flex");
+        setTimeout(() => {
+            deleteContainer.classList.remove("scale-95", "opacity-0");
+            deleteContainer.classList.add("scale-100", "opacity-100");
+        }, 10);
+    }
+
+    function hideDeleteModal() {
+        deleteContainer.classList.remove("scale-100", "opacity-100");
+        deleteContainer.classList.add("scale-95", "opacity-0");
+        setTimeout(() => {
+            deleteModal.classList.remove("flex");
+            deleteModal.classList.add("hidden");
+        }, 300);
+    }
+
+    confirmDeleteBtn.onclick = async () => {
+        if (!deleteId) return;
+        confirmDeleteBtn.disabled = true;
+        confirmDeleteBtn.innerText = "MENGHAPUS...";
+
+        try {
+            const res = await fetch("/api/admin/students", {
+                method: "DELETE",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id: deleteId }),
+            });
+            if (res.ok) window.location.reload();
+            else alert("Gagal hapus data");
+        } catch (err) {
+            alert("Error: " + err.message);
+        } finally {
+            confirmDeleteBtn.disabled = false;
+            confirmDeleteBtn.innerText = "YA, HAPUS";
+        }
+    };
+</script>

@@ -1,0 +1,236 @@
+---
+import Layout from "../layouts/Layout.astro";
+export const prerender = true;
+import Navbar from "../components/Navbar.svelte";
+import Footer from "../components/Footer.svelte";
+---
+
+<Layout title="Kurikulum Tahfidz & Akademik - Hafidz">
+    <Navbar client:load />
+
+    <main class="pt-32 pb-24 bg-slate-50">
+        <div class="container mx-auto px-6">
+            <div class="max-w-4xl mx-auto text-center mb-16">
+                <h1 class="text-5xl lg:text-7xl font-bold text-primary mb-6">
+                    Kurikulum <span class="text-secondary italic">Terpadu</span>
+                </h1>
+                <p class="text-xl text-slate-600 leading-relaxed">
+                    Menggabungkan kekuatan hafalan Al-Qur'an dengan wawasan
+                    syar'i dan keahlian digital masa depan.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 space-y-8">
+                    <div
+                        class="bg-white rounded-[3rem] p-10 lg:p-16 shadow-xl shadow-slate-200/50 border border-slate-100"
+                    >
+                        <div class="flex items-center gap-4 mb-8">
+                            <div
+                                class="w-12 h-12 bg-primary rounded-2xl flex items-center justify-center text-accent"
+                            >
+                                <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    class="h-6 w-6"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5S19.832 5.477 21 6.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+                                    ></path>
+                                </svg>
+                            </div>
+                            <h2 class="text-3xl font-bold text-primary">
+                                Detail Program Tahfidz
+                            </h2>
+                        </div>
+
+                        <div class="space-y-12">
+                            <section>
+                                <h3
+                                    class="text-xl font-bold text-secondary mb-4 flex items-center gap-2"
+                                >
+                                    <span
+                                        class="w-2 h-8 bg-secondary rounded-full"
+                                    ></span>
+                                    Metode Itqan (Kekuatan Hafalan)
+                                </h3>
+                                <div
+                                    class="grid grid-cols-1 md:grid-cols-3 gap-6"
+                                >
+                                    <div class="p-6 bg-emerald-50 rounded-2xl">
+                                        <p class="font-bold text-primary mb-2">
+                                            Ziyadah
+                                        </p>
+                                        <p class="text-sm text-slate-600">
+                                            Setoran hafalan baru 1-2 halaman per
+                                            hari dengan tajwid standar mujawwad.
+                                        </p>
+                                    </div>
+                                    <div class="p-6 bg-emerald-50 rounded-2xl">
+                                        <p class="font-bold text-primary mb-2">
+                                            Sabaq
+                                        </p>
+                                        <p class="text-sm text-slate-600">
+                                            Mengulang hafalan yang baru didapat
+                                            agar tidak hilang saat beralih ke
+                                            halaman baru.
+                                        </p>
+                                    </div>
+                                    <div class="p-6 bg-emerald-50 rounded-2xl">
+                                        <p class="font-bold text-primary mb-2">
+                                            Manzil
+                                        </p>
+                                        <p class="text-sm text-slate-600">
+                                            Murojaah rutin 1-5 juz per hari
+                                            sesuai dengan jumlah hafalan yang
+                                            sudah dimiliki.
+                                        </p>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <section>
+                                <h3
+                                    class="text-xl font-bold text-secondary mb-4 flex items-center gap-2"
+                                >
+                                    <span
+                                        class="w-2 h-8 bg-secondary rounded-full"
+                                    ></span>
+                                    Standar Kelulusan
+                                </h3>
+                                <ul class="space-y-4">
+                                    <li class="flex items-start gap-3">
+                                        <div
+                                            class="mt-1.5 w-4 h-4 rounded-full border-2 border-accent flex-shrink-0"
+                                        >
+                                        </div>
+                                        <p class="text-slate-600">
+                                            <span class="font-bold text-primary"
+                                                >Tahfidz 30 Juz:</span
+                                            > Hafal secara mutqin dengan mutaba'ah
+                                            tertulis.
+                                        </p>
+                                    </li>
+                                    <li class="flex items-start gap-3">
+                                        <div
+                                            class="mt-1.5 w-4 h-4 rounded-full border-2 border-accent flex-shrink-0"
+                                        >
+                                        </div>
+                                        <p class="text-slate-600">
+                                            <span class="font-bold text-primary"
+                                                >Sanad Al-Qur'an:</span
+                                            > Kesempatan mengambil sanad bagi santri
+                                            terpilih.
+                                        </p>
+                                    </li>
+                                    <li class="flex items-start gap-3">
+                                        <div
+                                            class="mt-1.5 w-4 h-4 rounded-full border-2 border-accent flex-shrink-0"
+                                        >
+                                        </div>
+                                        <p class="text-slate-600">
+                                            <span class="font-bold text-primary"
+                                                >Matan Tajwid:</span
+                                            > Menghafal Tuhfatul Athfal dan Al-Jazariyyah.
+                                        </p>
+                                    </li>
+                                </ul>
+                            </section>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-8">
+                    <div
+                        class="bg-primary rounded-[3rem] p-10 text-white shadow-xl shadow-primary/20"
+                    >
+                        <h3 class="text-2xl font-bold mb-6 text-accent">
+                            Lini Digital (IT)
+                        </h3>
+                        <div class="space-y-6">
+                            <div>
+                                <p class="font-bold text-emerald-300 mb-1">
+                                    Web Development
+                                </p>
+                                <p class="text-sm opacity-80">
+                                    Frontend (HTML, CSS, JS) & CMS
+                                    (WordPress/Astro).
+                                </p>
+                            </div>
+                            <div>
+                                <p class="font-bold text-emerald-300 mb-1">
+                                    Content Creation
+                                </p>
+                                <p class="text-sm opacity-80">
+                                    Copywriting, Desain Grafis (Canva/Figma), &
+                                    Video Editing.
+                                </p>
+                            </div>
+                            <div>
+                                <p class="font-bold text-emerald-300 mb-1">
+                                    Dakwah Digital
+                                </p>
+                                <p class="text-sm opacity-80">
+                                    Manajemen Media Sosial & Strategi Konten
+                                    Islami.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div
+                        class="bg-slate-900 rounded-[3rem] p-10 text-white shadow-xl"
+                    >
+                        <h3 class="text-2xl font-bold mb-6 text-secondary">
+                            Kajian Turats
+                        </h3>
+                        <div class="space-y-6">
+                            <div class="flex items-center gap-3">
+                                <span
+                                    class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-xs font-bold"
+                                    >01</span
+                                >
+                                <p class="text-sm">
+                                    Fiqh Ibadah (Safinatun Najah)
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span
+                                    class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-xs font-bold"
+                                    >02</span
+                                >
+                                <p class="text-sm">Aqidah (Aqidatul Awam)</p>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span
+                                    class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-xs font-bold"
+                                    >03</span
+                                >
+                                <p class="text-sm">Akhlaq (Taysirul Kholaq)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-16 text-center">
+                <p class="text-slate-500 mb-6">
+                    Punya pertanyaan lebih lanjut mengenai kurikulum?
+                </p>
+                <a
+                    href="/#kontak"
+                    class="inline-flex items-center gap-3 bg-white text-primary px-10 py-5 rounded-2xl font-bold shadow-lg hover:shadow-xl transition-all border border-slate-100"
+                >
+                    Hubungi Bagian Akademik
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <Footer />
+</Layout>

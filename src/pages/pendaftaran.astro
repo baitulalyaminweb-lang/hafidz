@@ -1,0 +1,45 @@
+---
+import { Image } from "astro:assets";
+import Layout from "../layouts/Layout.astro";
+import DetailedRegistration from "../components/DetailedRegistration.svelte";
+
+export const prerender = true;
+---
+
+<Layout title="Pendaftaran Santri Baru - Baitul Qur’an Al-Yamin Palembang">
+    <div
+        class="relative bg-slate-900 pt-24 pb-32 overflow-hidden h-[40vh] min-h-[400px]"
+    >
+        <div class="absolute inset-0">
+            <div
+                class="absolute inset-0 bg-slate-900/90 mix-blend-multiply z-10"
+            >
+            </div>
+            <Image
+                src="https://images.unsplash.com/photo-1604881991720-f91add269bed?q=80&w=2070"
+                class="w-full h-full object-cover opacity-50 filter blur-sm"
+                alt="Background"
+                inferSize={true}
+            />
+        </div>
+
+        <div class="container mx-auto px-6 relative z-20 text-center">
+            <span
+                class="inline-block py-1 px-3 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-bold uppercase tracking-widest mb-6 border border-emerald-500/20 backdrop-blur-sm"
+            >
+                Penerimaan Santri Baru 2026
+            </span>
+            <h1
+                class="text-4xl md:text-5xl font-bold text-white mb-6 tracking-tight"
+            >
+                Bergabunglah dengan <br />
+                <span class="text-primary">Baitul Qur’an Al-Yamin</span>
+            </h1>
+            <p class="text-slate-400 max-w-2xl mx-auto text-lg leading-relaxed">
+                Isi formulir di bawah ini
+            </p>
+        </div>
+    </div>
+
+    <DetailedRegistration client:load />
+</Layout>

@@ -1,0 +1,41 @@
+---
+import Layout from "../layouts/Layout.astro";
+export const prerender = true;
+import Navbar from "../components/Navbar.svelte";
+import Hero from "../components/Hero.astro";
+import WhyChooseUs from "../components/WhyChooseUs.astro";
+import MissionVision from "../components/MissionVision.astro";
+import Activities from "../components/Activities.astro";
+import PrayerTimes from "../components/PrayerTimes.svelte";
+
+import Facilities from "../components/Facilities.astro";
+import Testimonials from "../components/Testimonials.astro";
+import Gallery from "../components/Gallery.astro";
+import Team from "../components/Team.astro";
+import FAQ from "../components/FAQ.astro";
+import RegistrationForm from "../components/RegistrationForm.svelte";
+import Contact from "../components/Contact.astro";
+import Footer from "../components/Footer.svelte";
+---
+
+<Layout
+	title="Baitul Qur’an Al-Yamin - Beasiswa Tahfizh 30 Juz Bersanad Palembang"
+>
+	<Navbar client:load />
+	<main>
+		<Hero />
+		<WhyChooseUs />
+		<MissionVision />
+		<PrayerTimes client:load />
+		<Activities />
+
+		<Gallery />
+		<Facilities />
+		<Team />
+		<Testimonials />
+		<FAQ />
+		<RegistrationForm client:visible />
+		<Contact />
+	</main>
+	<Footer />
+</Layout>

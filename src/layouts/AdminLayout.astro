@@ -1,0 +1,199 @@
+---
+import Layout from "./Layout.astro";
+import {
+    LayoutDashboard,
+    Users,
+    Scale,
+    LogOut,
+    Menu,
+    X,
+    UserCheck,
+    BarChart3,
+} from "lucide-astro";
+import { createClient } from "@supabase/supabase-js";
+
+const { title = "Admin Dashboard" } = Astro.props;
+const { pathname } = Astro.url;
+const { supabase } = Astro.locals as { supabase: any; user: any };
+
+const { data: registrations } = await supabase
+    .from("registrations")
+    .select("program_choice");
+
+const total = registrations?.length || 0;
+const programs = (registrations || []).reduce((acc: any, curr: any) => {
+    const prog = curr.program_choice || "Tidak Memilih";
+    acc[prog] = (acc[prog] || 0) + 1;
+    return acc;
+}, {});
+
+const programStats = Object.entries(programs)
+    .map(([name, count]) => ({
+        name,
+        count: Number(count),
+        percentage: Math.round((Number(count) / total) * 100) || 0,
+    }))
+    .sort((a: any, b: any) => b.count - a.count);
+
+const navItems = [
+    {
+        href: "/admin/dashboard",
+        label: "Dashboard Analisa",
+        icon: LayoutDashboard,
+    },
+    { href: "/admin/teachers", label: "Pengajar", icon: Users },
+];
+---
+
+<Layout title={`${title} - Baitul Qur'an Al-Yamin`}>
+    <div class="min-h-screen bg-slate-50 flex font-sans">
+        <aside
+            class="w-72 bg-white border-r border-slate-200 hidden lg:flex flex-col fixed h-full z-10"
+        >
+            <div class="p-8">
+                <h1 class="text-xl font-black text-primary leading-tight">
+                    Baitul Qur'an <br /> Al-Yamin <span
+                        class="text-slate-300 font-medium block text-sm mt-1"
+                        >/ Admin Panel</span
+                    >
+                </h1>
+            </div>
+
+            <nav class="px-4 space-y-2 mb-8">
+                {
+                    navItems.map((item) => (
+                        <a
+                            href={item.href}
+                            class:list={[
+                                "flex items-center gap-4 px-4 py-3 rounded-xl font-bold transition-all duration-200 group",
+                                pathname === item.href
+                                    ? "bg-primary text-white shadow-lg shadow-primary/30"
+                                    : "text-slate-500 hover:bg-slate-50 hover:text-primary",
+                            ]}
+                        >
+                            <span class="group-hover:scale-110 transition-transform duration-200">
+                                <item.icon class="w-5 h-5" />
+                            </span>
+                            {item.label}
+                        </a>
+                    ))
+                }
+            </nav>
+
+            <div class="px-8 flex-grow overflow-y-auto pb-8">
+                <div class="flex items-center gap-2 mb-6">
+                    <BarChart3 class="w-4 h-4 text-primary" />
+                    <h3
+                        class="text-[10px] font-black uppercase tracking-widest text-slate-400"
+                    >
+                        Analisa Minat
+                    </h3>
+                </div>
+                <div class="space-y-5">
+                    {
+                        programStats.map((stat, i) => (
+                            <div>
+                                <div class="flex justify-between items-end mb-1.5">
+                                    <span class="text-[10px] font-bold text-slate-600 truncate max-w-[120px]">
+                                        {stat.name}
+                                    </span>
+                                    <span class="text-[10px] font-bold text-slate-400">
+                                        {stat.percentage}%
+                                    </span>
+                                </div>
+                                <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                                    <div
+                                        class={`h-full rounded-full ${i === 0 ? "bg-primary" : i === 1 ? "bg-secondary" : "bg-slate-300"}`}
+                                        style={`width: ${stat.percentage}%`}
+                                    />
+                                </div>
+                            </div>
+                        ))
+                    }
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-slate-100">
+                <a
+                    href="/api/auth/signout"
+                    class="flex items-center gap-4 px-4 py-3 rounded-xl font-bold text-red-500 hover:bg-red-50 transition-colors"
+                >
+                    <LogOut class="w-5 h-5" />
+                    Logout
+                </a>
+            </div>
+        </aside>
+
+        <div class="flex-grow lg:ml-72 flex flex-col min-h-screen">
+            <header
+                class="lg:hidden bg-white border-b border-slate-200 p-4 flex justify-between items-center sticky top-0 z-20"
+            >
+                <span class="font-black text-primary">Admin Panel</span>
+                <button
+                    id="mobile-menu-toggle"
+                    class="p-2 text-slate-500 hover:bg-slate-50 rounded-lg"
+                >
+                    <Menu class="w-6 h-6" />
+                </button>
+            </header>
+
+            <div
+                id="mobile-menu"
+                class="fixed inset-0 bg-white z-30 transform translate-x-full transition-transform duration-300 lg:hidden flex flex-col"
+            >
+                <div
+                    class="p-4 border-b border-slate-100 flex justify-between items-center"
+                >
+                    <span class="font-black text-primary text-xl">Menu</span>
+                    <button id="mobile-menu-close" class="p-2 text-slate-500"
+                        ><X class="w-6 h-6" /></button
+                    >
+                </div>
+                <nav class="p-4 space-y-2 flex-grow">
+                    {
+                        navItems.map((item) => (
+                            <a
+                                href={item.href}
+                                class:list={[
+                                    "flex items-center gap-4 px-4 py-4 rounded-xl font-bold text-lg",
+                                    pathname === item.href
+                                        ? "bg-primary text-white"
+                                        : "text-slate-500",
+                                ]}
+                            >
+                                <item.icon class="w-6 h-6" />
+                                {item.label}
+                            </a>
+                        ))
+                    }
+                </nav>
+                <div class="p-4 border-t border-slate-100">
+                    <a
+                        href="/api/auth/signout"
+                        class="flex items-center gap-4 px-4 py-4 rounded-xl font-bold text-red-500 text-lg"
+                    >
+                        <LogOut class="w-6 h-6" /> Logout
+                    </a>
+                </div>
+            </div>
+
+            <main class="p-6 lg:p-10 max-w-7xl mx-auto w-full">
+                <slot />
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const toggle = document.getElementById("mobile-menu-toggle");
+        const close = document.getElementById("mobile-menu-close");
+        const menu = document.getElementById("mobile-menu");
+
+        toggle?.addEventListener("click", () => {
+            menu?.classList.remove("translate-x-full");
+        });
+
+        close?.addEventListener("click", () => {
+            menu?.classList.add("translate-x-full");
+        });
+    </script>
+</Layout>

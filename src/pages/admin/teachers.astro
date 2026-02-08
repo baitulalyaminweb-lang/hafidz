@@ -1,0 +1,202 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+
+export const prerender = false;
+
+const { supabase } = Astro.locals as { supabase: any };
+
+const { data: teachersData, error } = await supabase
+    .from("teachers")
+    .select("*")
+    .order("created_at", { ascending: true });
+
+const teachers = teachersData || [];
+---
+
+<AdminLayout title="Kelola Pengajar">
+    <header class="mb-10">
+        <h2 class="text-3xl font-black text-primary tracking-tight mb-2">
+            Kelola Pengajar
+        </h2>
+        <p class="text-slate-500">
+            Tambah atau hapus data pengajar yang tampil di halaman depan.
+        </p>
+    </header>
+
+    <div class="grid lg:grid-cols-3 gap-8">
+        <div
+            class="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100 h-fit"
+        >
+            <h3 class="font-bold text-xl text-primary mb-6">
+                Tambah Pengajar Baru
+            </h3>
+            <form id="addTeacherForm" class="space-y-4">
+                <div>
+                    <label
+                        class="block text-xs font-black uppercase text-slate-400 tracking-widest mb-2"
+                        >Nama Lengkap</label
+                    >
+                    <input
+                        type="text"
+                        name="name"
+                        required
+                        class="w-full bg-slate-50 border border-slate-200 px-5 py-3 rounded-xl font-bold text-primary outline-none focus:border-primary transition-all"
+                        placeholder="Contoh: Ustadz Ahmad"
+                    />
+                </div>
+                <div>
+                    <label
+                        class="block text-xs font-black uppercase text-slate-400 tracking-widest mb-2"
+                        >Peran / Jabatan</label
+                    >
+                    <input
+                        type="text"
+                        name="role"
+                        required
+                        class="w-full bg-slate-50 border border-slate-200 px-5 py-3 rounded-xl font-bold text-primary outline-none focus:border-primary transition-all"
+                        placeholder="Contoh: Pengajar Tahfidz"
+                    />
+                </div>
+                <div>
+                    <label
+                        class="block text-xs font-black uppercase text-slate-400 tracking-widest mb-2"
+                        >Foto Profil</label
+                    >
+                    <input
+                        type="file"
+                        name="image"
+                        accept="image/*"
+                        class="w-full bg-slate-50 border border-slate-200 px-5 py-3 rounded-xl font-bold text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20 transition-all"
+                    />
+                    <p class="text-[10px] text-slate-400 mt-2">
+                        Format: JPG, PNG, WEBP. Max 2MB.
+                    </p>
+                </div>
+
+                <button
+                    type="submit"
+                    class="w-full bg-primary text-white py-4 rounded-xl font-bold shadow-lg shadow-primary/20 hover:opacity-90 transition-all mt-4"
+                >
+                    + Tambah Pengajar
+                </button>
+            </form>
+        </div>
+
+        <div class="lg:col-span-2 space-y-6">
+            <h3 class="font-bold text-xl text-primary mb-4">
+                Daftar Pengajar ({teachers.length})
+            </h3>
+
+            {
+                teachers.length === 0 && (
+                    <div class="text-center py-12 bg-white rounded-[2.5rem] border border-slate-100 border-dashed">
+                        <p class="text-slate-400 font-medium">
+                            Belum ada data pengajar.
+                        </p>
+                    </div>
+                )
+            }
+
+            <div class="grid sm:grid-cols-2 gap-4">
+                {
+                    teachers.map((teacher) => (
+                        <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100 flex items-center gap-4 group relative overflow-hidden">
+                            <div class="w-16 h-16 rounded-2xl bg-slate-100 overflow-hidden flex-shrink-0">
+                                {teacher.image_url ? (
+                                    <img
+                                        src={teacher.image_url}
+                                        alt={teacher.name}
+                                        class="w-full h-full object-cover"
+                                    />
+                                ) : (
+                                    <div class="w-full h-full flex items-center justify-center bg-primary text-white font-black text-xl">
+                                        {teacher.name.charAt(0)}
+                                    </div>
+                                )}
+                            </div>
+                            <div class="flex-grow min-w-0">
+                                <h4 class="font-bold text-primary truncate">
+                                    {teacher.name}
+                                </h4>
+                                <p class="text-xs font-bold text-slate-400 uppercase tracking-wide truncate">
+                                    {teacher.role}
+                                </p>
+                            </div>
+
+                            <button
+                                onclick={`deleteTeacher(${teacher.id})`}
+                                class="absolute top-4 right-4 p-2 bg-red-50 text-red-400 rounded-lg opacity-0 group-hover:opacity-100 transition-all hover:bg-red-500 hover:text-white"
+                                title="Hapus Pengajar"
+                            >
+                                <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    class="h-5 w-5"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                                    />
+                                </svg>
+                            </button>
+                        </div>
+                    ))
+                }
+            </div>
+        </div>
+    </div>
+</AdminLayout>
+
+<script is:inline>
+    const form = document.getElementById("addTeacherForm");
+
+    form?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const data = Object.fromEntries(formData);
+
+        try {
+            const btn = form.querySelector("button[type=submit]");
+            const originalText = btn.innerText;
+            btn.innerText = "Menyimpan...";
+            btn.disabled = true;
+
+            const res = await fetch("/api/admin/teachers", {
+                method: "POST",
+                body: formData, // Send as FormData, let browser set Content-Type
+            });
+
+            if (res.ok) {
+                window.location.reload();
+            } else {
+                const text = await res.text();
+                alert("Gagal: " + text);
+                btn.innerText = originalText;
+                btn.disabled = false;
+            }
+        } catch (err) {
+            alert("Error: " + err.message);
+        }
+    });
+
+    async function deleteTeacher(id) {
+        if (!confirm("Yakin ingin menghapus pengajar ini?")) return;
+
+        try {
+            const res = await fetch("/api/admin/teachers", {
+                method: "DELETE",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id }),
+            });
+
+            if (res.ok) window.location.reload();
+            else alert("Gagal menghapus.");
+        } catch (err) {
+            alert("Error: " + err.message);
+        }
+    }
+</script>
