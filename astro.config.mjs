@@ -1,16 +1,12 @@
-// @ts-check
 import { defineConfig } from 'astro/config';
-
 import svelte from '@astrojs/svelte';
-
+import netlify from '@astrojs/netlify';
 import tailwindcss from '@tailwindcss/vite';
 
-import node from '@astrojs/node';
-
-
 export default defineConfig({
-  output: 'server',
+  output: 'static',
   integrations: [svelte()],
+  adapter: netlify(),
 
   image: {
     remotePatterns: [
@@ -18,11 +14,8 @@ export default defineConfig({
       { protocol: 'https', hostname: 'i.pravatar.cc' },
     ],
   },
-  vite: {
-    plugins: [tailwindcss()]
-  },
 
-  adapter: node({
-    mode: 'standalone'
-  })
+  vite: {
+    plugins: [tailwindcss()],
+  },
 });
